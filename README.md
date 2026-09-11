@@ -120,29 +120,6 @@ Security by design is not a policy statement. It is a tested and proven property
 
 ---
 
-## Concept 4: Deployability (Vertex AI Agent Engine)
-
-filmIQ is deployed as a live Reasoning Engine on Google Cloud Vertex AI Agent Engine (Agent Runtime), region us-east1. The local version runs exactly as documented below. The deployed version wraps the orchestrator output as a callable endpoint using the AdkApp template.
-
-Deployment used the agents-cli `deploy` command and the Vertex AI Agent Engine ADK template. The Reasoning Engine ID is stored in `deployment_metadata.json` (excluded from this repository -- contains live GCP resource identifiers). The live Reasoning Engine, active sessions, and deploy command output are demonstrated in the submission video and shown in the Media Gallery.
-
-To reproduce the deployment:
-
-```powershell
-# Set environment variables
-$env:GOOGLE_API_KEY="your-api-key-here"
-$env:GOOGLE_GENAI_USE_VERTEXAI="true"
-$env:GOOGLE_CLOUD_PROJECT="your-gcp-project-id"
-$env:GOOGLE_CLOUD_LOCATION="us-east1"
-
-# Deploy
-agents-cli deploy
-```
-
-Requires a Google Cloud project with Vertex AI API enabled and billing active.
-
----
-
 ## Concept 5: Antigravity (Review-Driven Development)
 
 filmIQ was built entirely in Antigravity IDE v1.23.2 using Review-Driven Development mode. Every agent, orchestrator function, and eval harness was produced through plan-then-execute cycles: the agent produced a reviewable implementation plan before writing any code, and each plan was steered before execution.
@@ -284,7 +261,7 @@ Reads from `outputs/scores.json`. No API calls. Returns PASS, FAIL, or WARN with
 ## Submission Notes
 
 - **Track:** Agents for Business
-- **Concepts demonstrated:** Multi-Agent Orchestration (Concept 1), Agent Skills via SKILL.md (Concept 2), Security by Design (Concept 3), Deployability on Vertex AI Agent Engine (Concept 4), Antigravity Review-Driven Development (Concept 5)
+- **Concepts demonstrated:** Multi-Agent Orchestration (Concept 1), Agent Skills via SKILL.md (Concept 2), Security by Design (Concept 3), Antigravity Review-Driven Development (Concept 5)
 - **Security patterns:** Hard block (structural), Human gate (behavioral), Zero Ambient Authority (scoped permissions)
 - **Eval harness:** PASS on all six tests across two consecutive runs
 - **API keys:** Environment variables only, never committed to this repository
