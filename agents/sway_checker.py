@@ -16,7 +16,7 @@ Output is a SWAY verdict appended to the scorecard before it reaches the
 human gate. The human gate routing decision is NOT changed by the SWAY
 checker -- it surfaces concerns for the human reviewer, it does not override.
 
-Model: gemini-2.5-flash (same as ranking agent; synthesis required).
+Model: gemini-3.5-flash (same as ranking agent; synthesis required).
 """
 
 import configparser
