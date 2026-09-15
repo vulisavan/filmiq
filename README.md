@@ -79,7 +79,7 @@ Gate threshold: 65. Films at or above 65 route to human review. Films below 65 a
 
 Five agents run in parallel per film. Each agent holds context only for its assigned dimensions and scores only what it knows. The orchestrator coordinates them without any agent knowing what the others are doing.
 
-The ranking agent aggregates outputs from all five. The SWAY checker (Shift-Weighted Agreement Yield, Bhalla & Gligorovic, Johns Hopkins, arXiv:2604.02423, 2026) runs four targeted audits per scorecard before any film reaches the human gate:
+The ranking agent aggregates outputs from all five. The SWAY checker -- named for the Bhalla & Gligorić sycophancy measure that inspired it (Johns Hopkins, arXiv:2604.02423, 2026) -- runs four targeted audits per scorecard before any film reaches the human gate:
 
 | Check | What It Audits |
 |---|---|
@@ -88,7 +88,7 @@ The ranking agent aggregates outputs from all five. The SWAY checker (Shift-Weig
 | Low-confidence consistency | Are weak-confidence dimensions reflected in the aggregate score? |
 | ROI-feasibility alignment | Do ROI projections match integration feasibility? |
 
-SWAY detects sycophancy -- the tendency of a model to shift answers toward whatever position is signaled, regardless of correctness. In a multi-agent system, five independent scorers can each be internally consistent while collectively producing a misaligned scorecard. A single-agent system cannot produce this failure mode. SWAY catches it.
+SWAY audits each finished scorecard for internal contradiction. In a multi-agent system, five independent scorers can each be internally consistent while collectively producing a misaligned scorecard. A single-agent system cannot produce this failure mode. SWAY catches it.
 
 Live result: T10 (The Batman: Part II) scored below threshold. SWAY fired Check 4 -- D5 (Integration Potential) scored low because integration was structurally constrained, but ROI projections were generated regardless. Without SWAY: silent archive with a contradictory scorecard. With SWAY: the contradiction is documented and the human gate inherits a clean record.
 
