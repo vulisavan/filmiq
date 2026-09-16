@@ -10,7 +10,7 @@ Seven specialized AI agents score a full film studio slate for brand partnership
 
 A brand's entertainment marketing team evaluates film partnerships one title at a time. Each evaluation is a multi-step workflow: pull audience comps, run the ROI formula, layer in cultural signals, and score fit across ten dimensions. A team can deeply evaluate a handful of films per cycle. Most of the slate never gets a real look. The best fit goes unseen -- not because it was rejected, but because there were not enough hours to reach it.
 
-The second problem is consistency. A human scorer rates the same film differently on different days, from bias, lack of IP knowledge, and fatigue. A rubric applied by an agent scores it the same way every time. That consistency makes the final shortlist trustworthy and defensible to a brand.
+The second problem is consistency. A human scorer rates the same film differently on different days, from bias, lack of IP knowledge, and fatigue. A rubric applied by an agent does not erase that variance, but it makes it auditable: the same title scored twice can still shift by a point or two on individual dimensions, and the system flags and records each disagreement instead of burying it in one confident number. In the committed slate run, the three sampled titles disagreed on four dimensions across two passes, each by exactly 2 points -- and in every case the aggregate score stayed on the same side of the review gate, so the recorded variance changed no routing decision (see `outputs/consistency_report.json`). That auditability, not false precision, is what makes the final shortlist defensible to a brand.
 
 The third problem is structural, and it is where revenue is at risk. Film promotional partnerships are allocated by brand category: once a studio approves a fast food brand for a film, every other fast food brand is locked out for that film's entire marketing cycle. The slot cannot be recovered. The approval pipeline compounds this: studio, producer, talent, and director must all sign off, which takes weeks even after a brand submits a compelling offer. A team evaluating films one at a time finishes its review after the slot is gone. The revenue that partnership would have delivered goes with it.
 
@@ -245,6 +245,8 @@ uv run python orchestrator.py
 ```
 
 Outputs are written to `outputs/scores.json` and `outputs/consistency_report.json`.
+
+`scores.json` is the cached slate run. Each title carries a `consistency_flag` field that reads `false`: it is written by a single scoring pass with no second run to compare against, so it is structurally always `false` and does not reflect the real consistency result. Cross-run variance is measured separately, in a sampled second pass, and recorded in `outputs/consistency_report.json`, which is the authoritative source for consistency.
 
 **Timing note:** Google API 503 errors have been observed before approximately 2:30 PM PT. Schedule full runs after that window.
 
