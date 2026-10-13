@@ -4,7 +4,7 @@ Ranking agent — aggregates the four cluster partial scorecards and the
 ROI figure, applies the 65-point human gate, runs the consistency
 check, and flags low confidence.
 
-Model: gemini-3.5-flash (higher capability; aggregation requires synthesis)
+Model: gemini-3.6-flash (higher capability; aggregation requires synthesis)
 """
 
 import configparser
