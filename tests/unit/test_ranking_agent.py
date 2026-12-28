@@ -272,3 +272,24 @@ def test_a_conflicting_dimension_names_itself_in_the_reason() -> None:
     result = build_summary(TITLE, [scorecard(all_ten()), scorecard({"D5": 3})], ROI_JSON)
     assert "D5" in result["low_confidence_reason"]
     assert "more than one agent" in result["low_confidence_reason"]
+
+
+# ---------------------------------------------------------------------------
+# F31 — an out-of-range score escalates on its own
+# ---------------------------------------------------------------------------
+
+
+def test_an_out_of_range_score_forces_routing_on_its_own() -> None:
+    """An out-of-range emission routes to a human even when nothing else would."""
+    # The first card scores all ten, so D5 is not unscored. The second card's
+    # D5=11 is out of range, so it never enters the scores and is not a
+    # conflict either. That leaves the malformed check as the only trigger.
+    result = build_summary(TITLE, [scorecard(all_ten()), scorecard({"D5": 11})], ROI_JSON)
+    assert result["defaulted_dimensions"] == []
+    assert result["conflicting_dimensions"] == {}
+    assert result["malformed_dimensions"] == {"D5": 11}
+    # The gate on its own would archive this title.
+    assert apply_gate(result["total_score"]) is False
+    assert result["route_to_human"] is True
+    assert "D5=11" in result["low_confidence_reason"]
+    
