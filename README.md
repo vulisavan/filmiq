@@ -248,8 +248,6 @@ Outputs are written to `outputs/scores.json` and `outputs/consistency_report.jso
 
 `scores.json` is the cached slate run. Each title carries a `consistency_flag` field that reads `false`: it is written by a single scoring pass with no second run to compare against, so it is structurally always `false` and does not reflect the real consistency result. Cross-run variance is measured separately, in a sampled second pass, and recorded in `outputs/consistency_report.json`, which is the authoritative source for consistency.
 
-**Timing note:** Google API 503 errors have been observed before approximately 2:30 PM PT. Schedule full runs after that window.
-
 ### Run the Eval Harness
 
 ```bash
