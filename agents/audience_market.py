@@ -6,7 +6,7 @@ Scores D1 (Audience Reach and Demographic Fit) and D9 (Key Market Activation Fit
 for a single film title against the brand profile.
 
 Model: gemini-2.5-flash-lite (cost-efficient; runs in parallel across all titles)
-Rubric: loaded from skills/film-partnership-scoring-rubric.md at runtime
+Rubric: loaded from skills/film-partnership-scoring-rubric/SKILL.md at runtime
 """
 
 import os
@@ -15,7 +15,7 @@ from google.adk.agents.llm_agent import LlmAgent
 
 def _load_rubric() -> str:
     skill_path = os.path.join(
-        os.path.dirname(__file__), "..", "skills", "film-partnership-scoring-rubric.md"
+        os.path.dirname(__file__), "..", "skills", "film-partnership-scoring-rubric", "SKILL.md"
     )
     with open(skill_path, "r", encoding="utf-8") as f:
         return f.read()

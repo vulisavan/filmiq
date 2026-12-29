@@ -11,7 +11,7 @@ brand creative quality — it compounds when the creative work earns trust
 with the studio, director, and talent. It is not a financial return.
 
 Model: gemini-2.5-flash-lite
-Rubric: loaded from skills/film-partnership-scoring-rubric.md at runtime
+Rubric: loaded from skills/film-partnership-scoring-rubric/SKILL.md at runtime
 """
 
 import os
@@ -20,7 +20,7 @@ from google.adk.agents.llm_agent import LlmAgent
 
 def _load_rubric() -> str:
     skill_path = os.path.join(
-        os.path.dirname(__file__), "..", "skills", "film-partnership-scoring-rubric.md"
+        os.path.dirname(__file__), "..", "skills", "film-partnership-scoring-rubric", "SKILL.md"
     )
     with open(skill_path, "r", encoding="utf-8") as f:
         return f.read()
