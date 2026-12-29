@@ -36,7 +36,7 @@ The system follows a human-led three-zone structure.
 
 **Zone 1 -- Human (Start).** The brand defines the rubric (SKILL.md), curates the slate (data/slate.json), and sets the gate threshold. These are judgment decisions the system inherits and does not override.
 
-**Zone 2 -- Agent (Middle).** Five parallel agents score each film against the rubric. A ranking agent aggregates scores, runs a self-correction loop, and applies the 65-point gate. A SWAY checker audits each scorecard for internal inconsistency before any film routes forward.
+**Zone 2 -- Agent (Middle).** Four parallel agents score each film against the rubric. A ranking agent aggregates scores, runs a self-correction loop, and applies the 65-point gate. A SWAY checker audits each scorecard for internal inconsistency before any film routes forward.
 
 **Zone 3 -- Human (End).** The gate output is a human review queue. The brand reviews each routed film, weighs the intangibles the rubric cannot capture -- talent controversies, director flexibility with brand partners, cultural timing -- and makes the partnership decision.
 
@@ -77,9 +77,9 @@ Gate threshold: 65. Films at or above 65 route to human review. Films below 65 a
 
 ## Concept 1: Multi-Agent Orchestration (Google ADK 2.2.0)
 
-Five agents run in parallel per film. Each agent holds context only for its assigned dimensions and scores only what it knows. The orchestrator coordinates them without any agent knowing what the others are doing.
+Four scoring agents run in parallel per film. Each agent holds context only for its assigned dimensions and scores only what it knows. The orchestrator coordinates them without any agent knowing what the others are doing.
 
-The ranking agent aggregates outputs from all five. The SWAY checker -- named for the Bhalla & Gligorić sycophancy measure that inspired it (Johns Hopkins, arXiv:2604.02423, 2026) -- runs four targeted audits per scorecard before any film reaches the human gate:
+The ranking agent aggregates outputs from all four, plus the ROI figure from a fixed formula. The SWAY checker -- named for the Bhalla & Gligorić sycophancy measure that inspired it (Johns Hopkins, arXiv:2604.02423, 2026) -- runs four targeted audits per scorecard before any film reaches the human gate:
 
 | Check | What It Audits |
 |---|---|
@@ -88,7 +88,7 @@ The ranking agent aggregates outputs from all five. The SWAY checker -- named fo
 | Low-confidence consistency | Are weak-confidence dimensions reflected in the aggregate score? |
 | ROI-feasibility alignment | Do ROI projections match integration feasibility? |
 
-SWAY audits each finished scorecard for internal contradiction. In a multi-agent system, five independent scorers can each be internally consistent while collectively producing a misaligned scorecard. A single-agent system cannot produce this failure mode. SWAY catches it.
+SWAY audits each finished scorecard for internal contradiction. In a multi-agent system, four independent scorers can each be internally consistent while collectively producing a misaligned scorecard. A single-agent system cannot produce this failure mode. SWAY catches it.
 
 Live result: T10 (The Batman: Part II) scored below threshold. SWAY fired Check 4 -- D5 (Integration Potential) scored low because integration was structurally constrained, but ROI projections were generated regardless. Without SWAY: silent archive with a contradictory scorecard. With SWAY: the contradiction is documented and the human gate inherits a clean record.
 
@@ -159,7 +159,7 @@ All agent files contain inline comments explaining implementation decisions, des
 
 Two files demonstrate the architecture:
 
-- `orchestrator.py` -- coordinates five parallel agents per film, aggregates outputs, applies the gate; the multi-agent loop is here
+- `orchestrator.py` -- coordinates four parallel agents per film, aggregates outputs, applies the gate; the multi-agent loop is here
 - `agents/ranking_agent.py` -- self-correction loop and gate logic; the deterministic routing decision that the eval harness tests
 
 ---
