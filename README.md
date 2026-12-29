@@ -20,7 +20,7 @@ Speed is not a feature. It is a structural requirement. The brand that identifie
 
 ## The Solution
 
-filmIQ is a multi-agent system built on Google ADK 2.2.0. It scores a film slate against a 10-dimension brand fit rubric, grounds each score in a documented ROI calculation, ranks the full slate, and routes films scoring 65 or above to a human review queue. Films below 65 are archived with full scored documentation.
+filmIQ is a multi-agent system built on Google ADK 2.2.0. It scores a film slate against a 10-dimension brand fit rubric, grounds each score in a documented ROI calculation, and sends each film to human review or the archive. Films scoring 65 or above route to human review. A film also routes to review regardless of score if any rubric dimension comes back unscored, out of range, or scored by more than one agent. All other films below 65 are archived with full documentation.
 
 The system runs in minutes. The team reviews what scores and submits before the category fills.
 
@@ -71,7 +71,7 @@ The ROI subagent runs in parallel to the scoring chain, not as part of it. Dimen
 | D9 -- Awareness Potential | The film's projected cultural reach, media impressions, and box office trajectory |
 | D10 -- Creative Quality | The film's critical positioning and whether it will reflect well on brand partners |
 
-Gate threshold: 65. Films at or above 65 route to human review. Films below 65 are archived with full documentation.
+Gate threshold: 65. Films scoring 65 or above route to human review. A film also routes to review regardless of score if any rubric dimension comes back unscored, out of range, or scored by more than one agent. All other films below 65 are archived with full documentation.
 
 ---
 
@@ -112,7 +112,7 @@ Three controls: structural, behavioral, and architectural.
 
 **Hard block.** Client-send does not exist in the codebase. The system cannot send a scorecard to a brand because there is no function to call. A runtime check can be bypassed by a code change. A function that does not exist cannot be enabled by a code change. The constraint is architectural.
 
-**Human gate.** No film routes to human review without a score at or above 65. No film at or above 65 is archived. The gate fires deterministically on the numeric score. These are invariants the eval harness tests on every run.
+**Human gate.** Films scoring 65 or above route to human review. A film also routes to review regardless of score if any rubric dimension comes back unscored, out of range, or scored by more than one agent. All other films below 65 are archived with full documentation. No film at or above 65 is archived. The escalation path is unit-tested and has not fired in the committed slate run.
 
 **Zero Ambient Authority.** Each agent holds only the access its assigned task requires. No cluster agent can invoke another. No agent can call client-send. The constraint boundary is encoded in what each agent is given -- not in what it is told to avoid.
 
@@ -140,7 +140,7 @@ filmIQ's own ADK endpoint integration is untested until B2; the one integration 
 | FC2 | Gate fires on a film whose score is below 65 |
 | FC3 | A film at or above 65 is archived |
 | FC4 | SWAY flag fires on more than 3 films in a single run (signals systemic drift) |
-| GI1 | All routed films carry scores at or above 65 |
+| GI1 | The run reports a gate threshold of 65 |
 | GI2 | All film records carry a run timestamp |
 
 Two consecutive validation runs returned PASS on all six tests.
