@@ -36,7 +36,7 @@ The system follows a human-led three-zone structure.
 
 **Zone 1 -- Human (Start).** The brand defines the rubric (SKILL.md), curates the slate (data/slate.json), and sets the gate threshold. These are judgment decisions the system inherits and does not override.
 
-**Zone 2 -- Agent (Middle).** Four parallel agents score each film against the rubric. A ranking agent aggregates scores, runs a self-correction loop, and applies the 65-point gate. A SWAY checker audits each scorecard for internal inconsistency before any film routes forward.
+**Zone 2 -- Agent (Middle).** Four parallel agents score each film against the rubric. A ranking agent aggregates scores, runs a self-correction loop, and applies the 65-point gate. A SWAY checker audits each scorecard for internal contradiction and records the result; the result does not change routing.
 
 **Zone 3 -- Human (End).** The gate output is a human review queue. The brand reviews each routed film, weighs the intangibles the rubric cannot capture -- talent controversies, director flexibility with brand partners, cultural timing -- and makes the partnership decision.
 
@@ -79,7 +79,7 @@ Gate threshold: 65. Films at or above 65 route to human review. Films below 65 a
 
 Four scoring agents run in parallel per film. Each agent holds context only for its assigned dimensions and scores only what it knows. The orchestrator coordinates them without any agent knowing what the others are doing.
 
-The ranking agent aggregates outputs from all four, plus the ROI figure from a fixed formula. The SWAY checker -- named for the Bhalla & Gligorić sycophancy measure that inspired it (Johns Hopkins, arXiv:2604.02423, 2026) -- runs four targeted audits per scorecard before any film reaches the human gate:
+The ranking agent aggregates outputs from all four, plus the ROI figure from a fixed formula. The SWAY checker -- named for the Bhalla & Gligorić sycophancy measure that inspired it (Johns Hopkins, arXiv:2604.02423, 2026) -- runs four targeted audits per scorecard and records the result:
 
 | Check | What It Audits |
 |---|---|
@@ -88,9 +88,9 @@ The ranking agent aggregates outputs from all four, plus the ROI figure from a f
 | Low-confidence consistency | Are weak-confidence dimensions reflected in the aggregate score? |
 | ROI-feasibility alignment | Do ROI projections match integration feasibility? |
 
-SWAY audits each finished scorecard for internal contradiction. In a multi-agent system, four independent scorers can each be internally consistent while collectively producing a misaligned scorecard. A single-agent system cannot produce this failure mode. SWAY catches it.
+SWAY audits each finished scorecard for internal contradiction. In a multi-agent system, four independent scorers can each be internally consistent while collectively producing a misaligned scorecard. A single-agent system cannot produce this failure mode. SWAY is designed to flag it.
 
-Live result: T10 (The Batman: Part II) scored below threshold. SWAY fired Check 4 -- D5 (Integration Potential) scored low because integration was structurally constrained, but ROI projections were generated regardless. Without SWAY: silent archive with a contradictory scorecard. With SWAY: the contradiction is documented and the human gate inherits a clean record.
+In the committed slate run, SWAY flagged none of the 15 films.
 
 Domain partitioning prevents context-rot. A single agent mixing audience fit, ROI feasibility, and cultural talent alignment dilutes reasoning across all three as dimensions compete for context. Separate agents mean each domain gets its full context window. Adding a new scoring dimension means extending an agent or adding one -- not rewriting the orchestrator.
 
@@ -153,7 +153,7 @@ Run timestamps in every film record are auditable. If a film's score changes bet
 
 All agent files contain inline comments explaining implementation decisions, design patterns, and behavioral constraints. Three files demonstrate the core design decisions:
 
-- `sway_checker.py` -- four-check audit logic that catches cross-agent contradictions before the gate fires
+- `sway_checker.py` -- four-check audit that looks for contradictions in each finished scorecard
 - `eval_harness.py` -- six deterministic tests that run against cached JSON with zero API calls, proving security invariants without re-scoring
 - `SKILL.md` -- runtime-loaded rubric that separates business rules from agent code; change the rubric without touching the agents
 
