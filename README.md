@@ -34,7 +34,7 @@ filmIQ was built and validated on a curated 15-film slate drawn from an initial 
 
 The system follows a human-led three-zone structure.
 
-**Zone 1 -- Human (Start).** The brand defines the rubric (SKILL.md), curates the slate (data/slate.json), and sets the gate threshold. These are judgment decisions the system inherits and does not override.
+**Zone 1 -- Human (Start).** The brand defines the rubric (skills/film-partnership-scoring-rubric/SKILL.md), curates the slate (data/slate.json), and sets the gate threshold. These are judgment decisions the system inherits and does not override.
 
 **Zone 2 -- Agent (Middle).** Four parallel agents score each film against the rubric. A ranking agent aggregates scores, runs a self-correction loop, and applies the 65-point gate. A SWAY checker audits each scorecard for internal contradiction and records the result; the result does not change routing.
 
@@ -98,7 +98,7 @@ Domain partitioning prevents context-rot. A single agent mixing audience fit, RO
 
 ## Concept 2: Agent Skills (SKILL.md as Runtime-Loaded Rubric)
 
-The scoring rubric lives in SKILL.md, not in agent code. Each scoring agent loads the rubric at runtime. The rubric defines all ten dimensions, their scoring criteria, and the logic for what earns each score range.
+The scoring rubric lives in `skills/film-partnership-scoring-rubric/SKILL.md`, not in agent code. Each scoring agent loads the rubric at runtime. The rubric defines all ten dimensions, their scoring criteria, and the logic for what earns each score range.
 
 Separating the rubric from the code has two practical consequences. First, a business rule change is a rubric edit, not a code deployment. Second, an executive, marketing lead, or brand stakeholder can read SKILL.md and understand exactly what the system evaluates -- no code required.
 
@@ -155,7 +155,7 @@ All agent files contain inline comments explaining implementation decisions, des
 
 - `sway_checker.py` -- four-check audit that looks for contradictions in each finished scorecard
 - `eval_harness.py` -- six deterministic tests that run against cached JSON with zero API calls, checking the gate results without re-scoring
-- `SKILL.md` -- runtime-loaded rubric that separates business rules from agent code; change the rubric without touching the agents
+- `skills/film-partnership-scoring-rubric/SKILL.md` -- runtime-loaded rubric that separates business rules from agent code; change the rubric without touching the agents
 
 Two files demonstrate the architecture:
 
@@ -169,39 +169,36 @@ Two files demonstrate the architecture:
 ```
 filmiq/
 ├── orchestrator.py              # Main entry point -- runs full slate
-├── eval_harness.py              # Test harness -- six tests, PASS/FAIL/WARN
-├── SKILL.md                     # 10-dimension scoring rubric (Concept 2)
-├── config.ini                   # Model assignments, thresholds, CPM config
+├── eval_harness.py              # Checks saved output -- six tests, PASS/FAIL/WARN
 ├── filmiq_app.py                # ADK app entry point
-├── agents-cli-manifest.yaml     # Deployment manifest for agents-cli
-├── GEMINI.md                    # Gemini-specific project notes
+├── config.ini                   # Model assignments, thresholds, CPM config
+├── pyproject.toml               # Project metadata and dependencies
 ├── uv.lock                      # Locked dependency versions
+├── LICENSE
+├── README.md
 ├── arch_fixed.png               # Architecture diagram
-├── filmIQ_CoverImage.png        # Kaggle submission cover image
+├── filmIQ_CoverImage.png        # Cover image
 ├── agents/
-│   ├── audience_market_agent.py
-│   ├── brand_creative_agent.py
-│   ├── cultural_talent_agent.py
-│   ├── business_roi_agent.py
-│   ├── roi_subagent.py
+│   ├── audience_market.py
+│   ├── brand_creative.py
+│   ├── business_roi.py
+│   ├── cultural_talent.py
 │   ├── ranking_agent.py
+│   ├── roi_subagent.py
 │   └── sway_checker.py
-├── app/                         # Agent Runtime deployment wrapper
 ├── data/
 │   ├── slate.json               # 15-title film slate
 │   └── brand_profile.json       # Brand profile (GenericCPG)
-├── deployment/
-│   └── terraform/               # Infrastructure-as-code for deployment
 ├── outputs/
 │   ├── scores.json              # Cached slate run output
 │   ├── consistency_report.json
 │   └── eval_report.json
 ├── skills/
-│   └── film-partnership-scoring-rubric.md  # Source rubric (SKILL.md copy)
+│   └── film-partnership-scoring-rubric/
+│       └── SKILL.md             # Scoring rubric, loaded by the four scoring agents
 └── tests/
-    ├── eval/
-    ├── integration/
     └── unit/
+        └── test_ranking_agent.py
 ```
 
 ---
@@ -274,5 +271,3 @@ Reads from `outputs/scores.json`. No API calls. Returns PASS, FAIL, or WARN with
 ## License
 
 This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
-
-This project includes Google ADK template files under the Apache License 2.0, located in `app/` and `tests/`. All other code is original to this project and covered under the MIT License above.
