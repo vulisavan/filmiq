@@ -24,7 +24,7 @@ filmIQ is a multi-agent system built on Google ADK 2.2.0. It scores a film slate
 
 The system runs in minutes. The team reviews what scores and submits before the category fills.
 
-filmIQ was built and validated on a curated 15-film slate drawn from an initial pool of 70 films open for promotional partnerships. The orchestrator loop iterates over the slate by title -- adding titles increases run time, not architectural complexity. The same system scores 50-100+ films per cycle without modification.
+filmIQ was built and validated on a curated 15-film slate drawn from an initial pool of 70 films open for promotional partnerships. The orchestrator loop iterates over the slate by title -- adding titles increases run time, not architectural complexity. Larger slates have not been tested.
 
 ---
 
