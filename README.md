@@ -20,7 +20,7 @@ Speed is not a feature. It is a structural requirement. The brand that identifie
 
 ## The Solution
 
-filmIQ is a multi-agent system built on Google ADK 2.2.0. It scores a film slate against a 10-dimension brand fit rubric, grounds each score in a documented ROI calculation, and sends each film to human review or the archive. Films scoring 65 or above route to human review. A film also routes to review regardless of score if any rubric dimension comes back unscored, out of range, or scored by more than one agent. All other films below 65 are archived with full documentation.
+filmIQ is a multi-agent system built on Google ADK 2.2.0. It scores a film slate against a 10-dimension brand fit rubric, calculates a separate ROI figure for each film where integration is feasible, and sends each film to human review or the archive. Films scoring 65 or above route to human review. A film also routes to review regardless of score if any rubric dimension comes back unscored, out of range, or scored by more than one agent. All other films below 65 are archived with full documentation.
 
 The system runs in minutes. The team reviews what scores and submits before the category fills.
 
@@ -52,9 +52,9 @@ The system follows a human-led three-zone structure.
 | ranking_agent | gemini-2.5-flash | Score aggregation, self-correction loop, gate |
 | sway_checker | gemini-2.5-flash | Scorecard consistency audit |
 
-**ROI subagent -- deterministic by design.** Every other agent in the system reasons and infers. The ROI subagent does not. It runs a fixed media value formula against documented inputs -- channel type, viewership, spot length, placement quantity, and a four-tier quality multiplier -- and returns a dollar figure. The formula is proprietary; the CPM rates in this repository are illustrative placeholders, not real figures. No ROI output here is a real projection. The output is a calculation, not an inference, which means it carries no hallucination risk. This is architecturally intentional: the one number a brand will present to a CFO is produced by the one agent that cannot guess.
+**ROI subagent -- deterministic by design.** Every other agent in the system reasons and infers. The ROI subagent does not. It runs a fixed media value formula against documented inputs -- channel type, viewership, spot length, placement quantity, and a four-tier quality multiplier -- and returns a dollar figure. The formula is proprietary; the CPM rates in this repository are illustrative placeholders, not real figures. No ROI output here is a real projection. Every scenario in this repository uses the streaming channel, a 15-second spot, and the top quality tier, so only viewership and placement quantity change the media value. The viewership figures are estimates set in the code. The output is a calculation, not an inference, which means it carries no hallucination risk. This is architecturally intentional: the one number a brand will present to a CFO is produced by the one agent that cannot guess.
 
-The ROI subagent runs in parallel to the scoring chain, not as part of it. Dimension 6 (Franchise Activation Precedent) scores data confidence -- how trustworthy are the comps. The ROI subagent produces the actual dollar figure. They are independent outputs that the ranking agent reconciles at aggregation. The score and the dollar figure answer different questions and are produced by separate mechanisms.
+The ROI subagent runs after the four scoring agents and does not change any score. Dimension 6 (Franchise Activation Precedent) scores data confidence -- how trustworthy are the comps. The ROI subagent produces the actual dollar figure. They are independent outputs that the ranking agent reconciles at aggregation. The score and the dollar figure answer different questions and are produced by separate mechanisms.
 
 ### Scoring Rubric -- 10 Dimensions, 100-Point Total
 
