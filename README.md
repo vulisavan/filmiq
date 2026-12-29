@@ -102,7 +102,7 @@ The scoring rubric lives in SKILL.md, not in agent code. Each scoring agent load
 
 Separating the rubric from the code has two practical consequences. First, a business rule change is a rubric edit, not a code deployment. Second, an executive, marketing lead, or brand stakeholder can read SKILL.md and understand exactly what the system evaluates -- no code required.
 
-The rubric is the business judgment. The agents are the execution mechanism.
+The rubric encodes the criteria, the agents score each film against them, and the code applies the gate. The partnership call, and everything the rubric can't capture, stays with the brand.
 
 ---
 
@@ -116,7 +116,7 @@ Three controls: structural, behavioral, and architectural.
 
 **Zero Ambient Authority.** Each agent holds only the access its assigned task requires. No cluster agent can invoke another. No agent can call client-send. The constraint boundary is encoded in what each agent is given -- not in what it is told to avoid.
 
-Security by design is not a policy statement. It is a tested and proven property of the system.
+The gate and escalation rules are unit-tested. `eval_harness.py` separately checks the saved results of a completed run against the gate.
 
 ---
 
@@ -130,9 +130,9 @@ This is the human-led sandwich applied at the IDE level. The build process mirro
 
 ## Eval Harness
 
-`eval_harness.py` is a separate test script. It does not re-score films or call any APIs. It reads the output of a completed slate run from `outputs/scores.json` and tests six conditions: 
+`eval_harness.py` checks the saved output of a completed run. It does not evaluate the agents themselves. It does not re-score films or call any APIs. It reads the output of a completed slate run from `outputs/scores.json` and tests six conditions: 
 
-filmIQ's own ADK endpoint integration is untested until B2; the one integration test remaining in this repo (`test_agent_runtime_app.py`) exercises the deploy runtime's plumbing -- streaming, feedback validation -- not filmIQ's scoring agents.
+filmIQ's ADK endpoint integration is untested. This repository has unit tests for the scoring and gate logic and no integration tests.
 
 | Test | Condition Tested |
 |---|---|
@@ -143,7 +143,7 @@ filmIQ's own ADK endpoint integration is untested until B2; the one integration 
 | GI1 | The run reports a gate threshold of 65 |
 | GI2 | All film records carry a run timestamp |
 
-Two consecutive validation runs returned PASS on all six tests.
+The committed report, `outputs/eval_report.json`, shows PASS on all six tests.
 
 Run timestamps in every film record are auditable. If a film's score changes between runs after a casting announcement or a real-world event, the diff is traceable. The timestamp is how the system earns trust over time.
 
@@ -154,7 +154,7 @@ Run timestamps in every film record are auditable. If a film's score changes bet
 All agent files contain inline comments explaining implementation decisions, design patterns, and behavioral constraints. Three files demonstrate the core design decisions:
 
 - `sway_checker.py` -- four-check audit that looks for contradictions in each finished scorecard
-- `eval_harness.py` -- six deterministic tests that run against cached JSON with zero API calls, proving security invariants without re-scoring
+- `eval_harness.py` -- six deterministic tests that run against cached JSON with zero API calls, checking the gate results without re-scoring
 - `SKILL.md` -- runtime-loaded rubric that separates business rules from agent code; change the rubric without touching the agents
 
 Two files demonstrate the architecture:

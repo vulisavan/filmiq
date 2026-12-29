@@ -1,6 +1,6 @@
 """
 eval_harness.py -- Opportunity Scorer, Stage 6
-Demonstrated concept: Security (human gate + hard block, tested and proven)
+Checks the saved output of a slate run against the gate rules.
 
 Reads cached outputs from orchestrator.py. Does not re-run scoring.
 Tests four failure conditions (FC1-FC4) and two gate invariants (GI1-GI2).
