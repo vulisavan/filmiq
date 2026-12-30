@@ -1,5 +1,7 @@
 # filmIQ
 
+![Fifteen drawn film posters, seven circled in red pen: the seven films the saved run sent to human review](cover.png)
+
 **Kaggle Agents for Business Capstone -- Google ADK 2.2.0**
 
 Four specialized AI agents score a film studio slate for brand partnership fit. A fixed 65-point gate sends the strong titles, and any with missing or conflicting scores, to a human decision-maker.
@@ -177,7 +179,7 @@ filmiq/
 ├── LICENSE
 ├── README.md
 ├── arch_fixed.png               # Architecture diagram
-├── filmIQ_CoverImage.png        # Cover image
+├── cover.png                    # Cover image
 ├── agents/
 │   ├── audience_market.py
 │   ├── brand_creative.py
@@ -264,7 +266,7 @@ Reads from `outputs/scores.json`. No API calls. Returns PASS, FAIL, or WARN with
 - **API keys:** Environment variables only, never committed to this repository
 - **Framework:** Google ADK 2.2.0
 - **Models:** gemini-2.5-flash (ranking_agent, sway_checker), gemini-2.5-flash-lite (all cluster agents and roi_subagent)
-- **Media Gallery:** arch_fixed.png (architecture diagram), filmIQ_CoverImage.png (cover), Antigravity_IDE_eval_harness_screenshot.png (eval harness PASS + code comments), Antigravity_IDE_Screenshot_Concept5.png (deploy command in Antigravity terminal), Google_Cloud_Agent_Platform_Deployment_Image.png (live sessions on Agent Platform)
+- **Media Gallery:** arch_fixed.png (architecture diagram), Antigravity_IDE_eval_harness_screenshot.png (eval harness PASS + code comments), Antigravity_IDE_Screenshot_Concept5.png (deploy command in Antigravity terminal), Google_Cloud_Agent_Platform_Deployment_Image.png (live sessions on Agent Platform)
 
 ---
 
