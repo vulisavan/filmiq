@@ -2,7 +2,7 @@
 
 **Kaggle Agents for Business Capstone -- Google ADK 2.2.0**
 
-Seven specialized AI agents score a full film studio slate for brand partnership fit with ROI in minutes, routing only the strongest titles to a human decision-maker.
+Four specialized AI agents score a film studio slate for brand partnership fit. A fixed 65-point gate sends the strong titles, and any with missing or conflicting scores, to a human decision-maker.
 
 ---
 
@@ -36,7 +36,7 @@ The system follows a human-led three-zone structure.
 
 **Zone 1 -- Human (Start).** The brand defines the rubric (skills/film-partnership-scoring-rubric/SKILL.md), curates the slate (data/slate.json), and sets the gate threshold. These are judgment decisions the system inherits and does not override.
 
-**Zone 2 -- Agent (Middle).** Four parallel agents score each film against the rubric. A ranking agent aggregates scores, runs a self-correction loop, and applies the 65-point gate. A SWAY checker audits each scorecard for internal contradiction and records the result; the result does not change routing.
+**Zone 2 -- Agent (Middle).** Four parallel agents score each film against the rubric. The code totals the scores and applies the 65-point gate, and a ranking agent writes the final scorecard. A second scoring pass on a sample of films records where the scores disagree. A SWAY checker audits each scorecard for internal contradiction and records the result; the result does not change routing.
 
 **Zone 3 -- Human (End).** The gate output is a human review queue. The brand reviews each routed film, weighs the intangibles the rubric cannot capture -- talent controversies, director flexibility with brand partners, cultural timing -- and makes the partnership decision.
 
@@ -48,13 +48,13 @@ The system follows a human-led three-zone structure.
 | brand_creative_agent | gemini-2.5-flash-lite | D2, D5, D8, D10 |
 | cultural_talent_agent | gemini-2.5-flash-lite | D3, D7 |
 | business_roi_agent | gemini-2.5-flash-lite | D4, D6 (Franchise Activation Precedent) |
-| roi_subagent | gemini-2.5-flash-lite | Deterministic media value calculation |
-| ranking_agent | gemini-2.5-flash | Score aggregation, self-correction loop, gate |
+| roi_subagent | Deterministic -- no model call | Media value calculation |
+| ranking_agent | gemini-2.5-flash | Writes the final scorecard |
 | sway_checker | gemini-2.5-flash | Scorecard consistency audit |
 
-**ROI subagent -- deterministic by design.** Every other agent in the system reasons and infers. The ROI subagent does not. It runs a fixed media value formula against documented inputs -- channel type, viewership, spot length, placement quantity, and a four-tier quality multiplier -- and returns a dollar figure. The formula is proprietary; the CPM rates in this repository are illustrative placeholders, not real figures. No ROI output here is a real projection. Every scenario in this repository uses the streaming channel, a 15-second spot, and the top quality tier, so only viewership and placement quantity change the media value. The viewership figures are estimates set in the code. The output is a calculation, not an inference, which means it carries no hallucination risk. This is architecturally intentional: the one number a brand will present to a CFO is produced by the one agent that cannot guess.
+**ROI formula -- deterministic by design.** The agents in the system reason and infer. The ROI component does not. It runs a fixed media value formula against documented inputs -- channel type, viewership, spot length, placement quantity, and a four-tier quality multiplier -- and returns a dollar figure. The formula is proprietary; the CPM rates in this repository are illustrative placeholders, not real figures. No ROI output here is a real projection. Every scenario in this repository uses the streaming channel, a 15-second spot, and the top quality tier, so only viewership and placement quantity change the media value. The viewership figures are estimates set in the code. There is no model inference in the calculation, though its inputs can still be wrong. This is architecturally intentional: the one number a brand will present to a CFO is produced by a formula, not by a model.
 
-The ROI subagent runs after the four scoring agents and does not change any score. Dimension 6 (Franchise Activation Precedent) scores data confidence -- how trustworthy are the comps. The ROI subagent produces the actual dollar figure. They are independent outputs that the ranking agent reconciles at aggregation. The score and the dollar figure answer different questions and are produced by separate mechanisms.
+The ROI formula runs after the four scoring agents and does not change any score. Dimension 6 (Franchise Activation Precedent) scores data confidence -- how trustworthy are the comps. The ROI formula produces the actual dollar figure. The ranking agent reports both in the scorecard. The score and the dollar figure answer different questions and are produced by separate mechanisms.
 
 ### Scoring Rubric -- 10 Dimensions, 100-Point Total
 
@@ -79,7 +79,7 @@ Gate threshold: 65. Films scoring 65 or above route to human review. A film also
 
 Four scoring agents run in parallel per film. Each agent holds context only for its assigned dimensions and scores only what it knows. The orchestrator coordinates them without any agent knowing what the others are doing.
 
-The ranking agent aggregates outputs from all four, plus the ROI figure from a fixed formula. The SWAY checker -- named for the Bhalla & Gligorić sycophancy measure that inspired it (Johns Hopkins, arXiv:2604.02423, 2026) -- runs four targeted audits per scorecard and records the result:
+The code adds up the four agents' scores, and the ranking agent writes the scorecard from that result and the ROI figure. The SWAY checker -- named for the Bhalla & Gligorić sycophancy measure that inspired it (Johns Hopkins, arXiv:2604.02423, 2026) -- runs four targeted audits per scorecard and records the result:
 
 | Check | What It Audits |
 |---|---|
@@ -160,7 +160,7 @@ All agent files contain inline comments explaining implementation decisions, des
 Two files demonstrate the architecture:
 
 - `orchestrator.py` -- coordinates four parallel agents per film, aggregates outputs, applies the gate; the multi-agent loop is here
-- `agents/ranking_agent.py` -- self-correction loop and gate logic; the deterministic routing decision that the eval harness tests
+- `agents/ranking_agent.py` -- score totals, escalation rules, and gate logic; the deterministic routing decision that the eval harness tests
 
 ---
 
